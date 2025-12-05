@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi Portfolio - Anime & Arte</title>
+  <meta name="description" content="Portfolio girly (rosado) de arte y fanworks - muestra proyectos, galería oficial y sección de comentarios con música de fondo." />
+  <style>
+    /* === Paleta y variables === */
+    :root{
+      --bg:#fff5f8;
+      --card:#ffeef6;
+      --accent1:#ff85c0; /* rosa fuerte */
+      --accent2:#ffb3d9; /* rosa claro */
+      --accent3:#ffd9ec; /* rosa pálido */
+      --muted:#6b6b6b;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 14px;
+      --shadow: 0 6px 18px rgba(0,0,0,0.08);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    /* === Reset y layout === */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(120deg,var(--bg), #fff0f6);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px; display:flex; justify-content:center;
+    }
+    .wrap{width:min(1100px,96%)}
+
+    header{
+      display:flex; gap:16px; align-items:center; margin-bottom:20px;
+    }
+    .logo{
+      width:72px; height:72px; border-radius:16px; background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:20px; box-shadow:var(--shadow);
+    }
+    h1{margin:0;font-size:26px}
+    p.lead{margin:0;color:var(--muted)}
+
+    /* === Grid === */
+    .grid{display:grid; grid-template-columns: 1fr 360px; gap:20px}
+    main{ }
+    aside{position:sticky; top:28px}
+
+    /* === Card === */
+    .card{background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+
+    /* === Tabs === */
+    .tabs{display:flex; gap:8px; margin-bottom:12px}
+    .tab{padding:8px 12px; border-radius:10px; background:transparent; cursor:pointer; border:none}
+    .tab.active{background:linear-gradient(90deg,var(--accent2),var(--accent3)); font-weight:600}
+
+    /* === Gallery === */
+    .gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .thumb{width:100%;aspect-ratio:1.2/1; object-fit:cover; border-radius:10px; cursor:pointer; display:block}
+
+    /* === Official art section === */
+    .official-grid{display:grid; grid-template-columns:1fr; gap:12px}
+    .official-item{display:flex; gap:12px; align-items:center}
+    .official-item img{width:72px; height:72px; border-radius:8px; object-fit:cover}
+
+    /* === Comments === */
+    .comments{margin-top:12px}
+    .comment{background:var(--glass); padding:10px; border-radius:10px; margin-bottom:8px}
+    .comment .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+    form .row{display:flex; gap:8px}
+    input[type=text], textarea{width:100%; padding:8px; border-radius:8px; border:1px solid #ffd6ea; background:transparent}
+    button.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:white; border:none; padding:8px 12px; border-radius:10px; cursor:pointer}
+
+    /* === Player === */
+    .player{display:flex; gap:8px; align-items:center}
+    .player audio{display:none}
+
+    /* === Lightbox === */
+    .lightbox{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.6); z-index:1000}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:90%; max-height:90%; border-radius:12px}
+
+    /* === Responsive === */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr;}
+      .gallery{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:520px){
+      .gallery{grid-template-columns:1fr}
+      header{flex-direction:column; align-items:flex-start}
+      .logo{width:56px;height:56px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">A✨</div>
+      <div>
+        <h1>Mi rincón anime</h1>
+        <p class="lead">Arte, fanworks y proyectos — comparte y comenta 💖</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div>
+              <strong>Galería — mis trabajos</strong>
+              <div style="font-size:13px;color:var(--muted)">Haz click en una imagen para verla grande</div>
+            </div>
+            <div>
+              <button class="tab active" data-tab="all">Todo</button>
+              <button class="tab" data-tab="fanart">Fanart</button>
+              <button class="tab" data-tab="comics">Comics</button>
+            </div>
+          </div>
+
+          <div id="gallery" class="gallery" aria-live="polite">
+            <!-- Thumbnails (reemplaza src con tus imágenes) -->
+            <img class="thumb" data-type="fanart" src="https://via.placeholder.com/400x300/ffd6ea/000000?text=Fanart+1" alt="Fanart 1">
+            <img class="thumb" data-type="comics" src="https://via.placeholder.com/400x300/ffc4dd/000000?text=Comic+1" alt="Comic 1">
+            <img class="thumb" data-type="fanart" src="https://via.placeholder.com/400x300/ffb3d9/000000?text=Fanart+2" alt="Fanart 2">
+            <img class="thumb" data-type="official" src="https://via.placeholder.com/400x300/ff99cc/000000?text=Official+1" alt="Official 1">
+            <img class="thumb" data-type="comics" src="https://via.placeholder.com/400x300/ff85c0/000000?text=Comic+2" alt="Comic 2">
+            <img class="thumb" data-type="fanart" src="https://via.placeholder.com/400x300/ffb3d9/000000?text=Fanart+3" alt="Fanart 3">
+          </div>
+
+          <div class="comments card" style="margin-top:16px">
+            <strong>Comentarios</strong>
+            <div id="commentsList"></div>
+
+            <form id="commentForm" style="margin-top:10px">
+              <div style="margin-bottom:8px"><input id="name" type="text" placeholder="Tu nombre (o nickname)" required></div>
+              <div style="margin-bottom:8px"><textarea id="comment" rows="3" placeholder="Escribe un comentario" required></textarea></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="primary" type="submit">Publicar</button>
+                <button type="button" id="clearComments" style="background:transparent;border:none;color:var(--muted);cursor:pointer">Borrar todos</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:16px">
+          <strong>Descripción del proyecto</strong>
+          <p style="color:var(--muted)">Aquí puedes escribir sobre tus procesos, herramientas (Clip Studio, Procreate, Photoshop), y qué te inspiró para cada pieza.</p>
+        </section>
+      </main>
+
+      <aside>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <strong>Sección Oficial</strong>
+            <small style="color:var(--muted)">Arte oficial</small>
+          </div>
+          <div class="official-grid">
+            <!-- Reemplaza con tus obras oficiales -->
+            <div class="official-item"><img src="https://via.placeholder.com/100x100/ffd6ea/000000?text=Official+1" alt="Oficial 1"><div><strong>Poster oficial</strong><div style="font-size:13px;color:var(--muted)">Año 2025</div></div></div>
+            <div class="official-item"><img src="https://via.placeholder.com/100x100/ffb3d9/000000?text=Official+2" alt="Oficial 2"><div><strong>Key visual</strong><div style="font-size:13px;color:var(--muted)">Año 2024</div></div></div>
+          </div>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid #ffdbea">
+          <div>
+            <strong>Reproductor</strong>
+            <div class="player" style="margin-top:8px">
+              <!-- Cambia el atributo src por la URL del audio que quieras reproducir. Puede ser mp3 en tu servidor o un enlace público. -->
+              <audio id="bgAudio" loop preload="auto">
+                <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9a8f6e3c12.mp3?filename=sunny-day-113317.mp3" type="audio/mpeg">
+                Tu navegador no soporta audio.
+              </audio>
+              <button id="playBtn" class="tab">▶︎</button>
+              <button id="muteBtn" class="tab">🔈</button>
+              <div style="font-size:13px;color:var(--muted)">Música de fondo</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;text-align:center">
+          <strong>Sígueme</strong>
+          <p style="margin:8px 0;color:var(--muted)">Enlaces a redes (reemplaza con los tuyos)</p>
+          <div style="display:flex;gap:8px;justify-content:center">
+            <a class="tab" href="#">Twitter</a>
+            <a class="tab" href="#">Instagram</a>
+            <a class="tab" href="#">ArtStation</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog">
+    <img id="lightboxImg" alt="imagen ampliada">
+  </div>
+
+  <script>
+    // ==== Tabs (filtrado de galería) ====
+    document.querySelectorAll('.tab[data-tab]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.tab[data-tab]').forEach(t=>t.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.tab;
+        document.querySelectorAll('#gallery .thumb').forEach(img=>{
+          img.style.display = (filter==='all' || img.dataset.type===filter) ? 'block' : 'none';
+        });
+      });
+    });
+
+    // ==== Lightbox simple ====
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('.thumb').forEach(img=>{
+      img.addEventListener('click', ()=>{
+        lightboxImg.src = img.src.replace('400x300','1200x900'); // intento de reemplazo si usas placeholders
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden','false');
+      });
+    });
+    lightbox.addEventListener('click', ()=>{ lightbox.classList.remove('open'); lightbox.setAttribute('aria-hidden','true'); });
+
+    // ==== Comentarios (localStorage) ====
+    const commentsKey = 'mi_portfolio_comentarios_v1';
+    const commentsList = document.getElementById('commentsList');
+    const commentForm = document.getElementById('commentForm');
+
+    function loadComments(){
+      const raw = localStorage.getItem(commentsKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      commentsList.innerHTML = arr.length ? arr.map(c=>renderComment(c)).join('') : '<div style="color:var(--muted)">Aún no hay comentarios. Sé la primera/o 💌</div>';
+    }
+
+    function renderComment(c){
+      const time = new Date(c.t).toLocaleString();
+      return `<div class="comment"><div class="meta"><strong>${escapeHtml(c.name)}</strong> • ${time}</div><div class="text">${escapeHtml(c.msg)}</div></div>`;
+    }
+
+    function saveComment(name,msg){
+      const raw = localStorage.getItem(commentsKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.unshift({name, msg, t: Date.now()});
+      localStorage.setItem(commentsKey, JSON.stringify(arr));
+      loadComments();
+    }
+
+    commentForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const msg = document.getElementById('comment').value.trim();
+      if(!name||!msg) return;
+      const cleaned = moderate(msg);
+      saveComment(name, cleaned);
+      commentForm.reset();
+    });
+
+    document.getElementById('clearComments').addEventListener('click', ()=>{
+      if(confirm('¿Borrar todos los comentarios?')){ localStorage.removeItem(commentsKey); loadComments(); }
+    });
+
+    // ==== Moderación simple (lista corta) ====
+    const banned = ['puta','mierda','idiota']; // añade o borra palabras (en minúscula)
+    function moderate(text){
+      let t = text;
+      banned.forEach(w=>{
+        const rx = new RegExp(w,'gi');
+        t = t.replace(rx, '***');
+      });
+      return t;
+    }
+
+    // ==== Escape para seguridad XSS en comentarios ====
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"'`]/g, function(s) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;","`":"&#96;"})[s];
+      });
+    }
+
+    // ==== Reproductor ==== 
+    const audio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playBtn');
+    const muteBtn = document.getElementById('muteBtn');
+
+    // recuerda: el archivo audio.src puede ser reemplazado por tu MP3
+    let isPlaying = false;
+
+    playBtn.addEventListener('click', ()=>{
+      if(isPlaying){ audio.pause(); playBtn.textContent='▶︎'; isPlaying=false; }
+      else{ audio.play().catch(()=>{ alert('Tu navegador requiere una interacción para reproducir audio. Presiona reproducir de nuevo.'); }); playBtn.textContent='⏸'; isPlaying=true; }
+    });
+
+    muteBtn.addEventListener('click', ()=>{
+      audio.muted = !audio.muted; muteBtn.textContent = audio.muted ? '🔇' : '🔈';
+    });
+
+    // Autoload comments
+    loadComments();
+
+    // ==== Accessibility helpers: keyboard close lightbox ====
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ lightbox.classList.remove('open'); lightbox.setAttribute('aria-hidden','true'); } });
+
+    // ==== Consejo: para publicar online ====
+    /*
+      - Reemplaza las URLs de las imágenes por las tuyas.
+      - Cambia la fuente de audio en el <audio> con tu MP3.
+      - Si quieres comentarios persistentes multi-usuario, conecta este front a un backend (Firebase, Supabase, o tu propia API).
+      - Para mejorar diseño, integra Tailwind o librerías y optimiza imágenes.
+    */
+
+  </script>
+</body>
+</html>
